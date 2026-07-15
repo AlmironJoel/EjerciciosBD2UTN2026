@@ -35,15 +35,94 @@
 -- WHERE U.Nombre='Michael' AND U.Apellido= 'Williams'
 
 --Listar los datos completos del archivo más pesado del usuario dueño con nombre 'Michael' y apellido 'Williams'. Si hay varios archivos que cumplen esa condición, listarlos a todos.
-SELECT 
-    A.Nombre,A.Extension,A.Tamaño AS Megabytes, A.FechaCreacion
-FROM Archivos A
-INNER JOIN Usuarios U  ON U.IDUsuario = A.IDUsuarioDueño
-WHERE U.Nombre='Michael'
-    AND U.Apellido= 'Williams'AND A.Tamaño = (SELECT MAX(A2.Tamaño)
-        FROM Archivos A2
-        INNER JOIN Usuarios U2 
-            ON U2.IDUsuario = A2.IDUsuarioDueño
-        WHERE U2.Nombre = 'Michael'
-          AND U2.Apellido = 'Williams'
-    );
+-- SELECT 
+--     A.Nombre,A.Extension,A.Tamaño AS Megabytes, A.FechaCreacion
+-- FROM Archivos A
+-- INNER JOIN Usuarios U  ON U.IDUsuario = A.IDUsuarioDueño
+-- WHERE U.Nombre='Michael'
+--     AND U.Apellido= 'Williams'AND A.Tamaño = (SELECT MAX(A2.Tamaño)
+--         FROM Archivos A2
+--         INNER JOIN Usuarios U2 
+--             ON U2.IDUsuario = A2.IDUsuarioDueño
+--         WHERE U2.Nombre = 'Michael'
+--           AND U2.Apellido = 'Williams'
+--     );
+
+--7Listar nombres de archivos, extensión, tamaño en bytes, fecha de creación y de modifi cación, apellido y nombre del usuario dueño de aquellos archivos cuya descripción contengan el término 'empresa' o 'presupuesto'
+
+-- SELECT A.Nombre,A.Extension,A.Tamaño,A.FechaCreacion,A.FechaUltimaModificacion,U.apellido,U.nombre FROM Archivos A 
+
+-- INNER JOIN Usuarios U ON U.IDUsuario=A.IDUsuarioDueño
+
+-- WHERE A.Descripcion LIKE '%empresa%' OR A.Descripcion LIKE '%presupuesto%'
+
+--8 Listar las extensiones sin repetir de los archivos cuyos usuarios dueños tengan tipo de usuario 'Suscripción Plus', 'Suscripción Premium' o 'Suscripción Empresarial'
+
+-- SELECT DISTINCT A.Extension,TU.TipoUsuario FROM Archivos A
+-- INNER JOIN Usuarios U ON U.IDUsuario=A.IDUsuarioDueño
+-- INNER JOIN TiposUsuario TU ON TU.IDTipoUsuario = U.IDTipoUsuario
+
+-- WHERE TU.TipoUsuario IN ('Suscripción Plus','Suscripción Premium','Suscripción Empresarial')
+
+--9Listar los apellidos y nombres de los usuarios dueños y el tamaño del archivo de los tres archivos con extensión 'zip' más pesados. Puede ocurrir que el mismo usuario aparezca varias veces en el listado.
+
+-- SELECT TOP 3 U.Apellido,U.Nombre,A.Tamaño FROM Archivos A
+-- INNER JOIN Usuarios U ON U.IDUsuario = A.IDUsuarioDueño
+-- WHERE A.Extension = 'zip'
+-- ORDER BY Tamaño DESC
+
+
+/*Por cada archivo listar el nombre del archivo, la extensión, el tamaño en bytes, el nombre del tipo de archivo y el tamaño calculado en su mayor unidad calculada. Siendo Gigabytes si al menos pesa un gigabyte, Megabytes si al menos pesa un megabyte, Kilobyte si al menos pesa un kilobyte o en su defecto expresado en bytes.
+Por ejemplo, si el archivo imagen.jpg pesa 40960 bytes entonces  debe fi gurar 40 en la columna Tamaño Calculado y 'Kilobytes' en la columna unidad.*/
+
+-- SELECT A.Nombre,
+--        A.Tamaño,
+--        TA.TipoArchivo,
+--         CASE 
+--         WHEN A.Tamaño >= 1073741824 THEN A.Tamaño / 1073741824  -- GB
+--         WHEN A.Tamaño >= 1048576 THEN A.Tamaño / 1048576        -- MB
+--         WHEN A.Tamaño >= 1024 THEN A.Tamaño / 1024              -- KB
+--         ELSE A.Tamaño                                           -- Bytes
+--         END AS TamañoCalculado,
+--         CASE 
+--         WHEN A.Tamaño >= 1073741824 THEN 'Gigabytes'
+--         WHEN A.Tamaño >= 1048576 THEN 'Megabytes'
+--         WHEN A.Tamaño >= 1024 THEN 'Kilobytes'
+--         ELSE 'Bytes'
+--     END AS Unidad
+--  From Archivos A
+
+-- INNER JOIN TiposArchivos TA ON TA.IDTipoArchivo=A.IDTipoArchivo
+
+-- 11 Listar los nombres de archivo y extensión de los archivos que han sido compartidos.
+
+-- SELECT A.Nombre,A.Extension FROM Archivos A
+-- INNER JOIN ArchivosCompartidos AC ON AC.IDArchivo=A.IDArchivo
+
+-- 12 Listar los nombres de archivo y extensión de los archivos que han sido compartidos a usuarios con apellido 'Clarck' o 'Jones'
+
+-- SELECT DISTINCT A.Nombre,A.Extension FROM Archivos A
+-- INNER JOIN ArchivosCompartidos AC ON AC.IDArchivo=A.IDArchivo
+-- INNER JOIN Usuarios U ON U.IDUsuario = AC.IDUsuario
+
+-- WHERE U.Apellido IN ('Clarck','Jones')
+
+-- 13 Listar los nombres de archivo, extensión, apellidos y nombres de los usuarios a quienes se le hayan compartido archivos con permiso de 'Escritura'
+
+-- SELECT A.Nombre,A.Extension,U.Apellido,U.Nombre FROM Archivos A
+-- INNER JOIN ArchivosCompartidos AC ON AC.IDArchivo=A.IDArchivo
+-- INNER JOIN Usuarios U ON U.IDUsuario =AC.IDUsuario
+-- INNER JOIN Permisos P ON P.IDPermiso=AC.IDPermiso
+-- WHERE P.Nombre='Escritura'
+
+--14 Listar todos los datos de los Archivos cuyos Dueños sean los usuarios con ID 1, 3, 5, 8, 9. Los registros deben estar ordenados por IDUsuarioDueño y Tamaño de forma ascendente.
+
+-- SELECT * FROM Archivos A
+-- WHERE A.IDUsuarioDueño IN (1,2,5,8,9)
+-- ORDER BY A.IDUsuarioDueño ASC, A.Tamaño ASC
+
+--Listar todos los datos de los tres Archivos de más bajo Tamaño que no se encuentren Eliminados.
+
+SELECT TOP 3 * FROM Archivos A
+WHERE A.Eliminado=0
+ORDER BY A.Tamaño ASC
