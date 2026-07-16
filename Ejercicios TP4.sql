@@ -123,6 +123,30 @@ Por ejemplo, si el archivo imagen.jpg pesa 40960 bytes entonces  debe fi gurar 4
 
 --Listar todos los datos de los tres Archivos de más bajo Tamaño que no se encuentren Eliminados.
 
-SELECT TOP 3 * FROM Archivos A
-WHERE A.Eliminado=0
-ORDER BY A.Tamaño ASC
+-- SELECT TOP 3 * FROM Archivos A
+-- WHERE A.Eliminado=0
+-- ORDER BY A.Tamaño ASC
+
+--16Listar los Archivos que estén Eliminados y la Fecha de Ultima Modifi cación sea menor o igual al año 2021 o bien no estén Eliminados y la Fecha de Ultima Modifi cación sean mayor al año 2021. Indicar todas las columnas excepto IDUsuarioDueño y Fecha de Creación. Ordenar por IDArchivo.
+
+-- SELECT A.IDArchivo,A.Nombre,A.Extension,A.Descripcion,A.IDTipoArchivo,A.FechaUltimaModificacion,A.Eliminado FROM Archivos A
+-- WHERE (A.Eliminado=1 AND YEAR(A.FechaUltimaModificacion) = 2021) OR (A.Eliminado=0 AND YEAR(A.FechaUltimaModificacion) > 2021)
+-- ORDER BY A.IDArchivo DESC
+
+--17 Listar los Archivos creados en el año 2023 indicando todas las columnas y además una llamada “DiaSemana” que devuelva a qué día de la semana (1-7) corresponde la fecha de creación del archivo. Ordenar los registros por la columna que contiene el día de la semana.
+
+--DESAFÍO: crear otra columna llamada DiaSemanaEnLetras que contenga el día de la semana, pero en letras (suponiendo que la semana comienza en 1-DOMINGO). Por ejemplo, si la fecha del Archivo es 20/08/2023, la columna DiaSemana debe contener 1 y la columna DiaSemanaEnLetras debe contener DOMINGO.
+SET LANGUAGE Spanish;
+
+SELECT *,
+    CASE 
+        WHEN DATENAME(dw,A.FechaCreacion)= 'domingo' THEN 1
+        WHEN DATENAME(dw,A.FechaCreacion)= 'lunes' THEN 2
+        WHEN DATENAME(dw,A.FechaCreacion)= 'martes' THEN 3
+        WHEN DATENAME(dw,A.FechaCreacion)= 'miercoles' THEN 4
+        WHEN DATENAME(dw,A.FechaCreacion)= 'jueves' THEN 5
+        WHEN DATENAME(dw,A.FechaCreacion)= 'viernes' THEN 6
+        ELSE 7
+    END AS region_nombre
+ FROM Archivos A 
+WHERE YEAR(A.FechaCreacion) = 2023
