@@ -136,17 +136,40 @@ Por ejemplo, si el archivo imagen.jpg pesa 40960 bytes entonces  debe fi gurar 4
 --17 Listar los Archivos creados en el año 2023 indicando todas las columnas y además una llamada “DiaSemana” que devuelva a qué día de la semana (1-7) corresponde la fecha de creación del archivo. Ordenar los registros por la columna que contiene el día de la semana.
 
 --DESAFÍO: crear otra columna llamada DiaSemanaEnLetras que contenga el día de la semana, pero en letras (suponiendo que la semana comienza en 1-DOMINGO). Por ejemplo, si la fecha del Archivo es 20/08/2023, la columna DiaSemana debe contener 1 y la columna DiaSemanaEnLetras debe contener DOMINGO.
-SET LANGUAGE Spanish;
+-- SET LANGUAGE Spanish;
 
-SELECT *,
-    CASE 
-        WHEN DATENAME(dw,A.FechaCreacion)= 'domingo' THEN 1
-        WHEN DATENAME(dw,A.FechaCreacion)= 'lunes' THEN 2
-        WHEN DATENAME(dw,A.FechaCreacion)= 'martes' THEN 3
-        WHEN DATENAME(dw,A.FechaCreacion)= 'miercoles' THEN 4
-        WHEN DATENAME(dw,A.FechaCreacion)= 'jueves' THEN 5
-        WHEN DATENAME(dw,A.FechaCreacion)= 'viernes' THEN 6
-        ELSE 7
-    END AS region_nombre
- FROM Archivos A 
-WHERE YEAR(A.FechaCreacion) = 2023
+-- SELECT *,
+--     CASE 
+--         WHEN DATENAME(dw,A.FechaCreacion)= 'domingo' THEN 1
+--         WHEN DATENAME(dw,A.FechaCreacion)= 'lunes' THEN 2
+--         WHEN DATENAME(dw,A.FechaCreacion)= 'martes' THEN 3
+--         WHEN DATENAME(dw,A.FechaCreacion)= 'miercoles' THEN 4
+--         WHEN DATENAME(dw,A.FechaCreacion)= 'jueves' THEN 5
+--         WHEN DATENAME(dw,A.FechaCreacion)= 'viernes' THEN 6
+--         ELSE 7
+--      END AS DiaSemana,
+--     DATENAME(dw,a.FechaCreacion) DiaSemanaEnLetras
+--  FROM Archivos A 
+-- WHERE YEAR(A.FechaCreacion) = 2023
+
+--18 Listar los Archivos que no estén Eliminados y cuyo mes de creación coincida con el mes actual (sin importar el año). NOTA: obtener el mes actual mediante una función, no forzar el valor.
+
+-- SELECT * FROM Archivos A
+-- WHERE a.Eliminado=0 AND MONTH(a.FechaCreacion)= MONTH(GETDATE())
+
+--20 Listar los Archivos que no hayan sido creados por los Usuarios con ID 1, 2, ,5, 9 y 10. Indicar IDUsuarioDueño, IDArchivo, fecha de creación y Tamaño. Ordenar por IDUsuarioDueño.
+
+-- SELECT A.IDUsuarioDueño,A.IDArchivo,A.FechaCreacion,A.Tamaño FROM Archivos A
+-- WHERE A.IDUsuarioDueño NOT IN (1, 2,5, 9 , 10)
+-- ORDER BY A.IDUsuarioDueño DESC
+
+-- 21 Listar todos los datos de los Usuarios cuyos apellidos comienzan con J. Hacer la misma consulta para los Usuarios con apellido que comienza con J y el Nombre comienza con E. Ordenar los registros por IDUsuario.
+
+-- SELECT * FROM Usuarios U
+-- WHERE U.Apellido LIKE UPPER('j%') OR (u.Nombre LIKE UPPER('e%')and u.Apellido LIKE UPPER('j%'))
+
+--22 Listar todos los datos de los Archivos que tengan el mayor Tamaño. En caso de empate se deben listar todos los Archivos con igual Tamaño.
+--  SELECT * from Archivos A
+-- WHERE A.Tamaño = (
+--     Select MAX(Tamaño) FROM Archivos
+-- )
